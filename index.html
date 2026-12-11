@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -541,4 +542,690 @@
             </svg>`;
         case 'misty':
           return `
-            <svg viewBox="0 0 3
+            <svg viewBox="0 0 320 190" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="g5" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e0e7ff"/>
+                  <stop offset="60%" stop-color="#ede9fe"/>
+                  <stop offset="100%" stop-color="#d1fae5"/>
+                </linearGradient>
+              </defs>
+              <rect width="320" height="190" fill="url(#g5)"/>
+              <polygon points="20,165 115,62 210,165" fill="#c4b5fd" opacity="0.7"/>
+              <polygon points="120,165 215,52 310,165" fill="#a78bfa" opacity="0.75"/>
+              <path d="M10 132 Q90 120 170 132 T315 130" stroke="#ffffff" stroke-width="8" fill="none" opacity="0.75" stroke-linecap="round"/>
+              <path d="M148 56 C148 49 158 49 158 56 C158 49 168 49 168 56 C168 65 158 72 158 72 C158 72 148 65 148 56 Z" fill="#ec4899"/>
+            </svg>`;
+        case 'temple':
+          return `
+            <svg viewBox="0 0 320 190" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <rect width="320" height="190" fill="#fef3c7"/>
+              <path d="M160 32 L196 82 L124 82 Z" fill="#f59e0b"/>
+              <rect x="132" y="82" width="56" height="66" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+              <path d="M150 148 L150 116 A10 10 0 0 1 170 116 L170 148 Z" fill="#b45309"/>
+              <circle cx="96" cy="126" r="10" fill="#fb923c"/>
+              <path d="M96 105 Q102 115 96 122 Q90 115 96 105 Z" fill="#ef4444"/>
+              <circle cx="224" cy="126" r="10" fill="#fb923c"/>
+              <path d="M224 105 Q230 115 224 122 Q218 115 224 105 Z" fill="#ef4444"/>
+            </svg>`;
+        default:
+          return `
+            <svg viewBox="0 0 320 190" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="g7" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fce7f3"/>
+                  <stop offset="100%" stop-color="#ede9fe"/>
+                </linearGradient>
+              </defs>
+              <rect width="320" height="190" fill="url(#g7)"/>
+              <circle cx="160" cy="95" r="54" fill="#ffffff" opacity="0.8"/>
+              <path d="M138 88 C138 72 160 72 160 88 C160 72 182 72 182 88 C182 110 160 125 160 125 C160 125 138 110 138 88 Z" fill="#e11d48"/>
+              <circle cx="112" cy="64" r="4" fill="#c084fc"/>
+              <circle cx="212" cy="70" r="5" fill="#f472b6"/>
+              <circle cx="204" cy="126" r="4" fill="#a855f7"/>
+            </svg>`;
+      }
+    }
+
+    /**
+     * Progress Pills at the Top of the Card Frame
+     */
+    function renderProgressBars() {
+      const wrap = document.getElementById('storyProgressBars');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const bar = document.createElement('div');
+        const isCurrent = i === appState.step;
+        const isDone = i < appState.step;
+        bar.className = `h-1.5 rounded-full transition-all duration-300 ${
+          isCurrent
+            ? 'flex-[2.2] bg-gradient-to-r from-rose-500 to-purple-600'
+            : isDone
+            ? 'flex-1 bg-rose-300'
+            : 'flex-1 bg-purple-100'
+        }`;
+        wrap.appendChild(bar);
+      }
+    }
+
+    /**
+     * Render Active Screen (Screens 1 to 6)
+     */
+    function renderActiveScreen() {
+      clearAllTimers();
+      renderProgressBars();
+
+      const stage = document.getElementById('storyStage');
+      if (!stage) return;
+      stage.scrollTop = 0;
+      stage.innerHTML = '';
+
+      const container = document.createElement('div');
+      container.className = 'w-full flex flex-col items-center justify-center screen-enter';
+
+      if (appState.step === 0) {
+        // SCREEN 1: Warm personal greeting ("Hey, My Love...") + glowing heart button
+        container.innerHTML = `
+          <div class="w-24 h-24 rounded-full bg-gradient-to-br from-rose-100 via-pink-50 to-purple-100 border-2 border-white shadow-md flex items-center justify-center text-5xl gentle-float">
+            🥺❤️
+          </div>
+
+          <span class="mt-4 px-3 py-1 rounded-full bg-rose-100/80 text-rose-800 text-[11px] font-semibold tracking-wide">
+            Just For You
+          </span>
+
+          <h1 class="mt-2.5 font-serif text-3xl sm:text-4xl font-bold text-rose-950 tracking-tight">
+            Hey, My Love...
+          </h1>
+
+          <p class="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-[300px]">
+            I made this little corner of the internet just for you, because my heart needed to talk to yours.
+          </p>
+
+          <button
+            id="openHeartBtn"
+            type="button"
+            class="mt-7 px-6 py-3.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-600 to-purple-600 text-white font-semibold text-xs sm:text-sm pulse-glow hover:brightness-105 active:scale-95 transition flex items-center gap-2 cursor-pointer"
+          >
+            <span>❤️</span>
+            <span>Tap to open what's in my heart</span>
+          </button>
+        `;
+        stage.appendChild(container);
+        document.getElementById('openHeartBtn').addEventListener('click', () => navigateTo(1));
+      } else if (appState.step === 1) {
+        // SCREEN 2: Gentle typewriter confession
+        container.innerHTML = `
+          <div class="w-20 h-20 rounded-3xl bg-white shadow-sm border border-pink-100 flex items-center justify-center text-4xl gentle-float">
+            🤍
+          </div>
+
+          <h2 class="mt-3 font-serif text-2xl font-bold text-rose-950">
+            I'm So Sorry, My Love
+          </h2>
+
+          <div class="mt-4 w-full rounded-2xl bg-white/95 p-4 border border-pink-100 shadow-xs text-left">
+            <p id="confessionTypewriter" class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium min-h-[6.5rem]"></p>
+          </div>
+
+          <button
+            id="nextToReasonsBtn"
+            type="button"
+            class="mt-6 px-7 py-3 rounded-full bg-gradient-to-r from-rose-500 to-purple-600 text-white font-semibold text-xs sm:text-sm shadow-md hover:brightness-105 active:scale-95 transition cursor-pointer"
+          >
+            Continue →
+          </button>
+        `;
+        stage.appendChild(container);
+        runTypewriter(
+          document.getElementById('confessionTypewriter'),
+          'I know I messed up, and the last thing I ever want is to see you upset. You deserve endless patience, care, and a smile that never fades...',
+          26
+        );
+        document.getElementById('nextToReasonsBtn').addEventListener('click', () => navigateTo(2));
+      } else if (appState.step === 2) {
+        // SCREEN 3: Interactive "3 Reasons You Mean Everything to Me" tap-to-reveal heart cards
+        const allRevealed = appState.revealedReasons.every(Boolean);
+
+        container.innerHTML = `
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-rose-950 leading-snug">
+            3 Reasons You Mean<br/>Everything to Me
+          </h2>
+          <p class="mt-1 text-xs text-purple-900/75">
+            Tap each heart card to open it 💜
+          </p>
+
+          <div class="mt-3.5 w-full space-y-2.5 text-left">
+            ${THREE_REASONS.map((item, idx) => {
+              const isOpen = appState.revealedReasons[idx];
+              return `
+                <button
+                  type="button"
+                  data-reason-card="${idx}"
+                  class="w-full rounded-2xl p-3.5 border transition-all duration-300 text-left cursor-pointer ${
+                    isOpen
+                      ? 'bg-white border-rose-200 shadow-sm'
+                      : 'bg-gradient-to-r from-rose-50/90 to-purple-50/90 border-pink-200/80 hover:border-rose-300 active:scale-[0.99]'
+                  }"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-full ${
+                        isOpen ? 'bg-rose-100' : 'bg-white shadow-2xs'
+                      } flex items-center justify-center text-base shrink-0">
+                        ${isOpen ? item.icon : '💖'}
+                      </span>
+                      <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-rose-600">${item.label}</p>
+                        <p class="text-xs sm:text-sm font-bold text-rose-950">
+                          ${isOpen ? escapeHtml(item.heading) : 'Tap to reveal this reason...'}
+                        </p>
+                      </div>
+                    </div>
+                    <span class="text-xs font-semibold text-purple-700 shrink-0">
+                      ${isOpen ? '✓' : 'Open'}
+                    </span>
+                  </div>
+                  ${
+                    isOpen
+                      ? `<p class="mt-2 pl-10 text-xs text-slate-600 leading-relaxed screen-enter">${escapeHtml(
+                          item.detail
+                        )}</p>`
+                      : ''
+                  }
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <button
+            id="nextToEnvelopeBtn"
+            type="button"
+            class="mt-5 px-7 py-3 rounded-full bg-gradient-to-r from-rose-500 to-purple-600 text-white font-semibold text-xs sm:text-sm shadow-md hover:brightness-105 active:scale-95 transition cursor-pointer"
+          >
+            ${allRevealed ? 'Open My Letter 💌' : 'Next: My Letter 💌'}
+          </button>
+        `;
+        stage.appendChild(container);
+
+        container.querySelectorAll('[data-reason-card]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-reason-card'));
+            appState.revealedReasons[idx] = !appState.revealedReasons[idx];
+            playSoftChime(587.33 + idx * 65, 0.2);
+            renderActiveScreen();
+          });
+        });
+
+        document.getElementById('nextToEnvelopeBtn').addEventListener('click', () => {
+          appState.envelopeOpened = false;
+          navigateTo(3);
+        });
+      } else if (appState.step === 3) {
+        // SCREEN 4: Sealed wax-stamped love letter envelope signed "Forever yours, Adarsh"
+        container.innerHTML = `
+          <p class="text-[11px] uppercase tracking-widest font-bold text-rose-600">
+            A Promise Sealed in Love
+          </p>
+
+          ${
+            !appState.envelopeOpened
+              ? `
+                <div id="waxEnvelopeBox" class="relative w-64 h-44 mt-10 mb-3">
+                  <div class="envelope-letter-sheet absolute left-3 right-3 top-2 bg-white rounded-2xl p-3.5 shadow-md border border-pink-100 z-10 text-left">
+                    <p class="font-handwriting text-xl font-bold text-rose-950">My Dearest Love,</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Unsealing my heart for you...</p>
+                  </div>
+
+                  <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-rose-200 via-pink-300 to-purple-300 shadow-md border border-rose-300/60 z-15"></div>
+
+                  <div
+                    class="absolute inset-x-0 bottom-0 h-28 rounded-b-2xl bg-gradient-to-t from-rose-300 to-pink-200 z-20 pointer-events-none flex items-end justify-center pb-2.5"
+                    style="clip-path: polygon(0 0, 50% 44%, 100% 0, 100% 100%, 0 100%);"
+                  >
+                    <span class="text-[10px] font-bold tracking-widest text-rose-900/70">FOR MY LOVE</span>
+                  </div>
+
+                  <div
+                    class="envelope-top-flap absolute inset-x-0 top-0 h-24 rounded-t-2xl bg-gradient-to-b from-pink-200 to-rose-300 z-30 pointer-events-none"
+                    style="clip-path: polygon(0 0, 100% 0, 50% 100%);"
+                  ></div>
+
+                  <button
+                    id="breakWaxSealBtn"
+                    type="button"
+                    aria-label="Break wax seal to open letter"
+                    class="absolute left-1/2 top-14 -translate-x-1/2 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-rose-600 to-red-800 text-amber-100 shadow-lg border-2 border-amber-200/80 flex flex-col items-center justify-center hover:scale-105 active:scale-95 transition cursor-pointer"
+                  >
+                    <span class="text-base leading-none">❤️</span>
+                    <span class="text-[8px] font-bold uppercase tracking-wider mt-0.5">Unseal</span>
+                  </button>
+                </div>
+                <p class="mt-2 text-xs text-slate-600">Tap the wax seal to open your letter</p>
+              `
+              : `
+                <div class="mt-3 w-full bg-white/95 rounded-3xl p-4 sm:p-5 shadow-md border border-rose-100 text-left screen-enter">
+                  <div class="flex items-center justify-between text-xs font-semibold text-rose-700 mb-2">
+                    <span>My Dearest Love,</span>
+                    <span>💌</span>
+                  </div>
+                  <p id="sealedLetterTypewriter" class="font-handwriting text-xl sm:text-2xl leading-snug text-rose-950 min-h-[7rem]"></p>
+                  <p class="mt-3 text-right font-handwriting text-2xl font-bold text-purple-900">
+                    Forever yours, Adarsh ❤️
+                  </p>
+                </div>
+
+                <button
+                  id="nextToForgiveBtn"
+                  type="button"
+                  class="mt-5 px-7 py-3 rounded-full bg-gradient-to-r from-rose-500 to-purple-600 text-white font-semibold text-xs sm:text-sm shadow-md hover:brightness-105 active:scale-95 transition cursor-pointer"
+                >
+                  One Last Question →
+                </button>
+              `
+          }
+        `;
+        stage.appendChild(container);
+
+        const sealBtn = document.getElementById('breakWaxSealBtn');
+        if (sealBtn) {
+          sealBtn.addEventListener('click', () => {
+            playSoftChime(659.25, 0.32);
+            const box = document.getElementById('waxEnvelopeBox');
+            if (box) box.classList.add('envelope-opened');
+            sealBtn.classList.add('opacity-0', 'scale-75', 'pointer-events-none');
+            setTimeout(() => {
+              appState.envelopeOpened = true;
+              renderActiveScreen();
+            }, 680);
+          });
+        }
+
+        if (appState.envelopeOpened) {
+          runTypewriter(document.getElementById('sealedLetterTypewriter'), FULL_APOLOGY_LETTER, 22);
+          document.getElementById('nextToForgiveBtn').addEventListener('click', () => navigateTo(4));
+        }
+      } else if (appState.step === 4) {
+        // SCREEN 5: Playful forgiveness prompt ("Will you forgive your silly guy?")
+        appState.dodgeCount = 0;
+        const playfulPleas = [
+          'Still mad 😤',
+          'Are you sure? Look how sorry I am 🥺',
+          'I promise extra chocolates & long drives!',
+          'Okay fine, you can’t catch me—tap Yes! ❤️',
+          'Pretty please with a cherry on top? 🍒🥺',
+        ];
+
+        container.innerHTML = `
+          <div class="w-20 h-20 rounded-full bg-white shadow-sm border border-pink-100 flex items-center justify-center text-4xl gentle-float">
+            🧸💐
+          </div>
+
+          <h2 class="mt-3 font-serif text-2xl font-bold text-rose-950 leading-snug">
+            Will you forgive your silly guy?
+          </h2>
+
+          <p id="pleaSubtext" class="mt-1.5 text-xs text-purple-900/80 font-medium min-h-[1.25rem]">
+            Adarsh is right here hoping for your smile...
+          </p>
+
+          <div
+            id="forgiveArena"
+            class="relative w-full h-40 mt-4 rounded-3xl bg-white/85 border border-pink-100 shadow-inner flex flex-col items-center justify-center gap-3 overflow-hidden px-3"
+          >
+            <button
+              id="yesForgiveBtn"
+              type="button"
+              class="z-10 px-6 py-3 rounded-full bg-gradient-to-r from-rose-500 via-pink-600 to-purple-600 text-white font-bold text-xs sm:text-sm pulse-glow hover:scale-105 active:scale-95 transition cursor-pointer"
+            >
+              Yes, I forgive you ❤️
+            </button>
+
+            <button
+              id="stillMadBtn"
+              type="button"
+              class="px-4 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-900 font-semibold text-xs border border-rose-200 transition-all duration-200 cursor-pointer"
+            >
+              ${playfulPleas[0]}
+            </button>
+          </div>
+        `;
+        stage.appendChild(container);
+
+        const arena = document.getElementById('forgiveArena');
+        const madBtn = document.getElementById('stillMadBtn');
+        const pleaText = document.getElementById('pleaSubtext');
+        const yesBtn = document.getElementById('yesForgiveBtn');
+
+        function dodgeMadButton(ev) {
+          if (ev) ev.preventDefault();
+          appState.dodgeCount++;
+          playSoftChime(587.33, 0.14);
+
+          const msg = playfulPleas[appState.dodgeCount % playfulPleas.length];
+          madBtn.textContent = msg;
+          pleaText.textContent = msg;
+
+          const shrinkScale = Math.max(0.76, 1 - appState.dodgeCount * 0.04);
+          madBtn.style.position = 'absolute';
+          madBtn.style.transform = `scale(${shrinkScale})`;
+
+          const maxX = Math.max(12, arena.clientWidth - madBtn.offsetWidth - 12);
+          const maxY = Math.max(12, arena.clientHeight - madBtn.offsetHeight - 12);
+          madBtn.style.left = `${Math.floor(Math.random() * maxX)}px`;
+          madBtn.style.top = `${Math.floor(Math.random() * maxY)}px`;
+        }
+
+        madBtn.addEventListener('pointerenter', dodgeMadButton);
+        madBtn.addEventListener('touchstart', dodgeMadButton, { passive: false });
+        madBtn.addEventListener('click', dodgeMadButton);
+
+        yesBtn.addEventListener('click', () => {
+          playSoftChime(783.99, 0.42);
+          navigateTo(5);
+        });
+      } else if (appState.step === 5) {
+        // SCREEN 6: Grand Finale Celebration + 7-Card Romantic Polaroid Memory Gallery
+        triggerConfettiBurst();
+
+        container.innerHTML = `
+          <div class="text-3xl gentle-float">🥳💖✨</div>
+          <h2 class="mt-1.5 font-serif text-2xl font-bold text-rose-950 leading-tight">
+            Yay!! Thank you for forgiving me, my love! ❤️
+          </h2>
+          <p class="mt-1 text-xs text-purple-900/80">
+            Every moment with you is my favorite memory—here is our story...
+          </p>
+
+          <div class="mt-4 w-full space-y-3.5 pb-2">
+            ${MEMORY_STORY.map((item, idx) => {
+              const attachedSrc = appState.customDataUrls[item.id] || '';
+              return `
+                <article
+                  data-polaroid-idx="${idx}"
+                  class="polaroid-card relative bg-white p-3 pb-3.5 rounded-2xl shadow-md border border-pink-100/90 text-left cursor-pointer ${item.tilt}"
+                >
+                  <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-rose-600 mb-1.5">
+                    <span>Chapter 0${item.id} • ${escapeHtml(item.title)}</span>
+                    <span>❤️</span>
+                  </div>
+
+                  <div class="relative w-full h-44 rounded-xl overflow-hidden bg-rose-50">
+                    <!-- Romantic Illustrated Memory Artwork (Base Layer) -->
+                    <div id="artLayer-${item.id}" class="w-full h-full">
+                      ${getRomanticIllustrationSvg(item.artTheme)}
+                    </div>
+
+                    <!-- Auto-loaded Photo Layer (photo1.jpg -> original filename -> custom attached) -->
+                    <img
+                      id="photoImg-${item.id}"
+                      src="${escapeHtml(attachedSrc || item.primaryFile)}"
+                      data-alt-src="${escapeHtml(item.altFile)}"
+                      data-has-custom="${attachedSrc ? '1' : '0'}"
+                      alt="${escapeHtml(item.title)}"
+                      class="absolute inset-0 w-full h-full object-cover ${attachedSrc ? '' : 'hidden'}"
+                    />
+
+                    <!-- Discreet Corner Camera Icon to Attach Photo Directly -->
+                    <button
+                      type="button"
+                      data-attach-photo="${item.id}"
+                      title="Attach photo to this memory"
+                      aria-label="Attach photo to ${escapeHtml(item.title)}"
+                      class="absolute bottom-2 right-2 z-20 w-7 h-7 rounded-full bg-white/85 hover:bg-white text-rose-800 shadow-sm border border-pink-100 flex items-center justify-center text-xs transition active:scale-90 cursor-pointer"
+                    >
+                      📷
+                    </button>
+                  </div>
+
+                  <p class="mt-2.5 font-handwriting text-xl sm:text-2xl leading-snug font-bold text-rose-950 px-0.5">
+                    “${escapeHtml(item.caption)}”
+                  </p>
+                </article>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="mt-2 mb-1 flex items-center justify-center gap-2">
+            <button
+              id="celebrateAgainBtn"
+              type="button"
+              class="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-purple-600 text-white font-semibold text-xs shadow-sm hover:brightness-105 active:scale-95 transition cursor-pointer"
+            >
+              Send More Love 🎉
+            </button>
+          </div>
+        `;
+        stage.appendChild(container);
+
+        // Wire automatic image loading fallback chain (photoN.jpg -> 1001...jpg -> SVG illustration)
+        MEMORY_STORY.forEach((item) => {
+          const imgEl = document.getElementById(`photoImg-${item.id}`);
+          const artEl = document.getElementById(`artLayer-${item.id}`);
+          if (!imgEl) return;
+
+          if (imgEl.getAttribute('data-has-custom') === '1') {
+            imgEl.classList.remove('hidden');
+            if (artEl) artEl.classList.add('hidden');
+            return;
+          }
+
+          let triedAlt = false;
+          imgEl.addEventListener('load', () => {
+            imgEl.classList.remove('hidden');
+            if (artEl) artEl.classList.add('hidden');
+          });
+          imgEl.addEventListener('error', () => {
+            if (!triedAlt && imgEl.getAttribute('data-alt-src')) {
+              triedAlt = true;
+              imgEl.src = imgEl.getAttribute('data-alt-src');
+            } else {
+              imgEl.classList.add('hidden');
+              if (artEl) artEl.classList.remove('hidden');
+            }
+          });
+        });
+
+        // Wire discreet corner camera buttons to attach a photo directly to that Polaroid
+        container.querySelectorAll('[data-attach-photo]').forEach((camBtn) => {
+          camBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            appState.pendingCardIndex = Number(camBtn.getAttribute('data-attach-photo'));
+            const input = document.getElementById('polaroidPhotoInput');
+            if (input) input.click();
+          });
+        });
+
+        // Wire tapping any Polaroid card to open it in the Lightbox
+        container.querySelectorAll('[data-polaroid-idx]').forEach((cardEl) => {
+          cardEl.addEventListener('click', () => {
+            const idx = Number(cardEl.getAttribute('data-polaroid-idx'));
+            const item = MEMORY_STORY[idx];
+            if (!item) return;
+
+            const imgEl = document.getElementById(`photoImg-${item.id}`);
+            const hasVisiblePhoto = imgEl && !imgEl.classList.contains('hidden') && imgEl.src;
+            openLightbox(item, hasVisiblePhoto ? imgEl.src : '');
+          });
+        });
+
+        document.getElementById('celebrateAgainBtn').addEventListener('click', () => {
+          playSoftChime(880, 0.28);
+          triggerConfettiBurst();
+        });
+      }
+    }
+
+    function navigateTo(nextStep) {
+      appState.step = Math.max(0, Math.min(5, nextStep));
+      playSoftChime(523.25 + appState.step * 40, 0.2);
+      renderActiveScreen();
+    }
+
+    /**
+     * Compress & Attach Selected Photo to a Specific Polaroid Card
+     */
+    function compressSelectedImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Read failed'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 920;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.84));
+          };
+          img.onerror = () => reject(new Error('Image decode failed'));
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('polaroidPhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const cardId = appState.pendingCardIndex;
+      e.target.value = '';
+      if (!file || !cardId) return;
+
+      try {
+        const dataUrl = await compressSelectedImage(file);
+        appState.customDataUrls[cardId] = dataUrl;
+        playSoftChime(740, 0.22);
+        renderActiveScreen();
+      } catch (err) {
+        // Keep existing artwork if unreadable
+      }
+    });
+
+    /**
+     * Save Self-Contained Final Version (Bakes any attached photos directly into index.html)
+     */
+    document.getElementById('saveFinalBundleBtn').addEventListener('click', () => {
+      try {
+        const serializedPhotos = JSON.stringify(appState.customDataUrls);
+        let htmlOutput = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        htmlOutput = htmlOutput.replace(
+          /const embeddedPhotos = \{[\s\S]*?\};/,
+          `const embeddedPhotos = ${serializedPhotos};`
+        );
+
+        const blob = new Blob([htmlOutput], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (err) {
+        // Ignore if blocked in restricted sandbox
+      }
+    });
+
+    /**
+     * Lightbox Viewer Controls
+     */
+    const memoryLightbox = document.getElementById('memoryLightbox');
+    function openLightbox(item, resolvedImgSrc) {
+      const slot = document.getElementById('lightboxMediaSlot');
+      const cap = document.getElementById('lightboxCaption');
+
+      if (resolvedImgSrc) {
+        slot.innerHTML = `<img src="${escapeHtml(resolvedImgSrc)}" alt="${escapeHtml(
+          item.title
+        )}" class="w-full max-h-[54vh] object-cover" />`;
+      } else {
+        slot.innerHTML = `<div class="w-full h-48">${getRomanticIllustrationSvg(item.artTheme)}</div>`;
+      }
+
+      cap.textContent = `“${item.caption}”`;
+      memoryLightbox.classList.remove('hidden');
+      memoryLightbox.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      memoryLightbox.classList.add('hidden');
+      memoryLightbox.classList.remove('flex');
+    }
+
+    document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+    memoryLightbox.addEventListener('click', (e) => {
+      if (e.target === memoryLightbox) closeLightbox();
+    });
+
+    /**
+     * Ambient Floating Hearts & Confetti Celebration
+     */
+    function initAmbientHearts() {
+      const layer = document.getElementById('ambientHeartsLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      const icons = ['❤️', '💗', '💜', '✨', '💕'];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement('span');
+        el.className = 'floating-heart text-sm sm:text-base';
+        el.textContent = icons[i % icons.length];
+        el.style.left = `${(i * 7.2 + 3) % 94}%`;
+        el.style.animationDuration = `${9 + (i % 5) * 2.2}s`;
+        el.style.animationDelay = `${-(i * 1.3)}s`;
+        layer.appendChild(el);
+      }
+    }
+
+    function triggerConfettiBurst() {
+      const layer = document.getElementById('finaleConfettiLayer');
+      if (!layer) return;
+      const colors = ['#f43f5e', '#ec4899', '#a855f7', '#f59e0b', '#10b981', '#6366f1'];
+      for (let i = 0; i < 42; i++) {
+        const ribbon = document.createElement('div');
+        ribbon.className = 'confetti-ribbon rounded-xs';
+        ribbon.style.left = `${Math.random() * 96}%`;
+        ribbon.style.width = `${6 + Math.random() * 5}px`;
+        ribbon.style.height = `${12 + Math.random() * 12}px`;
+        ribbon.style.backgroundColor = colors[i % colors.length];
+        ribbon.style.animationDuration = `${2.2 + Math.random() * 1.7}s`;
+        ribbon.style.animationDelay = `${Math.random() * 0.45}s`;
+        layer.appendChild(ribbon);
+        setTimeout(() => ribbon.remove(), 4300);
+      }
+    }
+
+    /**
+     * Header Controls
+     */
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      appState.soundEnabled = !appState.soundEnabled;
+      e.currentTarget.textContent = appState.soundEnabled ? '🔔' : '🔕';
+      if (appState.soundEnabled) playSoftChime(659.25, 0.2);
+    });
+
+    document.getElementById('restartStoryBtn').addEventListener('click', () => {
+      appState.envelopeOpened = false;
+      navigateTo(0);
+    });
+
+    // Immediate Render on Startup
+    initAmbientHearts();
+    renderActiveScreen();
+  </script>
+</body>
+</html>
+```
