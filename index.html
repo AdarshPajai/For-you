@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I'm Really Sorry — Interactive Apology Letter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            handwriting: ['Caveat', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Ensure full viewport fit without clipping footer or overflowing tall mobile frames */
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* Subtle dot grid inside the phone screen */
+    .phone-dot-grid {
+      background-color: #faf5ff;
+      background-image:
+        radial-gradient(rgba(124, 58, 237, 0.14) 1.25px, transparent 1.25px),
+        linear-gradient(180deg, rgba(250, 245, 255, 0.96) 0%, rgba(243, 232, 255, 0.92) 55%, rgba(233, 213, 255, 0.96) 100%);
+      background-size: 20px 20px, 100% 100%;
+    }
+
+    @keyframes floatSlow {
+      0% {
+        transform: translateY(105%) rotate(0deg) scale(0.9);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.7;
+      }
+      85% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translateY(-15%) rotate(18deg) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    @keyframes gentleBob {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+      }
+      50% {
+        transform: translateY(-6px) scale(1.03);
+      }
+    }
+
+    @keyframes popFade {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20px) rotate(0deg) translateX(0px);
+        opacity: 1;
+      }
+      50% {
+        transform: translateY(240px) rotate(180deg) translateX(16px);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateY(560px) rotate(360deg) translateX(-14px);
+        opacity: 0;
+      }
+    }
+
+    .ambient-heart {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      animation: floatSlow linear infinite;
+    }
+
+    .gentle-bob {
+      animation: gentleBob 2.6s ease-in-out infinite;
+    }
+
+    .pop-fade {
+      animation: popFade 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      pointer-events: none;
+      z-index: 40;
+      animation: confettiFall linear forwards;
+    }
+
+    .typewriter-caret::after {
+      content: '|';
+      display: inline-block;
+      margin-left: 2px;
+      color: #7c3aed;
+      animation: caretBlink 0.75s steps(1) infinite;
+    }
+
+    .typewriter-done::after {
+      content: '';
+      display: none;
+    }
+
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .envelope-is-open .envelope-flap {
+      transform: rotateX(175deg);
+      z-index: 1 !important;
+    }
+
+    .letter-card-slide {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+    }
+
+    .envelope-is-open .letter-card-slide {
+      transform: translateY(-82px);
+      z-index: 25 !important;
+    }
+
+    .polaroid-tile {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .polaroid-tile:hover {
+      transform: rotate(0deg) scale(1.03) !important;
+      z-index: 15;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(124, 58, 237, 0.25);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-dvh w-full bg-gradient-to-br from-[#250d3f] via-[#37145c] to-[#1a092e] text-slate-900 flex flex-col items-center justify-between px-3 py-2.5 sm:px-5 sm:py-3.5 select-none">
+
+  <!-- 1. Top Header Bar -->
+  <header class="w-full max-w-md flex items-center justify-between gap-2 shrink-0 z-20">
+    <div class="flex items-center gap-2 text-purple-100 text-xs sm:text-sm font-semibold truncate">
+      <span class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center shrink-0">💜</span>
+      <span class="truncate">Free Apology Template</span>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button
+        id="openCustomizeBtn"
+        type="button"
+        class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-white text-[#2b1246] hover:bg-purple-50 active:scale-95 transition text-[11px] sm:text-xs font-bold shadow-md flex items-center gap-1.5 cursor-pointer"
+      >
+        <span>✏️</span>
+        <span>Customize Names &amp; Message</span>
+      </button>
+
+      <button
+        id="resetFlowBtn"
+        type="button"
+        title="Reset to Screen 1"
+        aria-label="Reset to Screen 1"
+        class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/15 hover:bg-white/25 text-white active:scale-95 transition flex items-center justify-center text-sm font-bold cursor-pointer"
+      >
+        ↺
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. Responsive Phone Frame (Fits cleanly inside desktop & mobile viewports) -->
+  <main class="relative w-full max-w-[390px] flex-1 min-h-[430px] max-h-[640px] my-2 rounded-[38px] bg-[#140922] p-2 sm:p-2.5 shadow-[0_22px_60px_rgba(0,0,0,0.6)] border-2 border-purple-300/25 flex flex-col overflow-hidden">
+    <!-- Top Speaker Notch -->
+    <div class="w-24 h-1.5 bg-purple-950 rounded-full mx-auto my-1 shrink-0"></div>
+
+    <!-- Inner Interactive Phone Screen -->
+    <div
+      id="phoneInnerScreen"
+      class="phone-dot-grid relative flex-1 w-full rounded-[28px] overflow-hidden flex flex-col"
+    >
+      <!-- Subtle Floating Hearts Layer -->
+      <div id="heartsLayer" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+      <!-- Confetti Layer for Screen 7 -->
+      <div id="confettiLayer" class="absolute inset-0 overflow-hidden pointer-events-none z-40"></div>
+
+      <!-- Top Bar Inside Screen: Progress Dots + Floating Bell/Heart Badge -->
+      <div class="relative z-20 flex items-center justify-between gap-2 px-3.5 pt-3 pb-1.5 shrink-0">
+        <div id="progressDots" class="flex items-center gap-1 flex-1"></div>
+        <button
+          id="topBadgeBtn"
+          type="button"
+          title="Toggle gentle chime"
+          aria-label="Toggle gentle chime"
+          class="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-purple-800 shadow-md border border-purple-100 flex items-center justify-center text-xs transition active:scale-95 cursor-pointer shrink-0"
+        >
+          🔔
+        </button>
+      </div>
+
+      <!-- Stage Container (Immediately populated on load with Screen 1) -->
+      <div
+        id="screenStage"
+        class="relative z-10 flex-1 overflow-y-auto custom-scroll px-4 py-2 flex flex-col items-center justify-center text-center"
+      ></div>
+    </div>
+  </main>
+
+  <!-- 5. Compact Bottom Helper Footer -->
+  <footer class="w-full max-w-md text-center text-purple-200/85 text-[11px] sm:text-xs px-2 shrink-0 z-20">
+    100% free &amp; offline-ready • <strong class="text-white font-semibold">Customize Names &amp; Message</strong> to make it personal.
+  </footer>
+
+  <!-- 4. Customize Names, Message & 7-Photo Polaroid Assignment Modal -->
+  <div
+    id="customizeModal"
+    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/65 backdrop-blur-xs p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="customizeModalTitle"
+  >
+    <div class="w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl max-h-[92dvh] overflow-y-auto custom-scroll pop-fade">
+      <div class="flex items-center justify-between pb-3 border-b border-purple-100">
+        <div>
+          <h2 id="customizeModalTitle" class="text-lg font-bold text-[#2b1246]">Customize Names &amp; Message</h2>
+          <p class="text-xs text-slate-500">Personalize names, letter &amp; assign photos to all 7 romantic cards</p>
+        </div>
+        <button
+          id="closeCustomizeBtn"
+          type="button"
+          aria-label="Close customization modal"
+          class="w-8 h-8 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-900 font-bold text-sm flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="customizeForm" class="mt-4 space-y-3.5 text-left">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="recipientNameInput" class="block text-xs font-semibold text-purple-950 mb-1">
+              Her Name (Recipient)
+            </label>
+            <input
+              id="recipientNameInput"
+              type="text"
+              maxlength="32"
+              class="w-full px-3 py-2 rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+              placeholder="e.g., Shraddha"
+            />
+          </div>
+          <div>
+            <label for="senderNameInput" class="block text-xs font-semibold text-purple-950 mb-1">
+              Your Name (Sender)
+            </label>
+            <input
+              id="senderNameInput"
+              type="text"
+              maxlength="32"
+              class="w-full px-3 py-2 rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+              placeholder="e.g., Adarsh"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="apologyLetterInput" class="block text-xs font-semibold text-purple-950 mb-1">
+            Apology Letter Message (Inside Envelope)
+          </label>
+          <textarea
+            id="apologyLetterInput"
+            rows="3"
+            maxlength="360"
+            class="w-full px-3 py-2 rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
+            placeholder="Write your heartfelt apology..."
+          ></textarea>
+        </div>
+
+        <!-- 7 Romantic Polaroid Cards Quick Photo Assignment -->
+        <div class="pt-2 border-t border-purple-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <p class="text-xs font-bold text-purple-950">7 Romantic Memory Cards (Final Slide)</p>
+              <p class="text-[11px] text-slate-500">Pick a card below, then upload a photo, paste a URL, or paste from clipboard.</p>
+            </div>
+            <span id="assignedPhotosCounter" class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 text-[11px] font-semibold">
+              0 / 7 photos added
+            </span>
+          </div>
+
+          <!-- Active Card Selector & Multi-Method Photo Input -->
+          <div class="p-3 rounded-2xl bg-purple-50/90 border border-purple-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="targetCardSelect" class="text-xs font-semibold text-purple-950">
+                Target Card:
+              </label>
+              <select
+                id="targetCardSelect"
+                class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-xl border border-purple-200 bg-white text-xs font-medium text-purple-950 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              ></select>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <label
+                for="modalPhotoFileInput"
+                class="px-3 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-semibold text-center cursor-pointer transition active:scale-95 shrink-0"
+              >
+                📁 Choose Photo File
+              </label>
+              <input
+                id="modalPhotoFileInput"
+                type="file"
+                accept="image/*"
+                multiple
+                class="block w-full text-[11px] text-purple-900 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-purple-200 file:text-purple-950 hover:file:bg-purple-300 cursor-pointer"
+              />
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <input
+                id="modalPhotoUrlInput"
+                type="url"
+                class="flex-1 px-3 py-1.5 rounded-xl border border-purple-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
+                placeholder="Or paste image URL (https://...)"
+              />
+              <button
+                id="assignPhotoUrlBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-xl bg-purple-200 hover:bg-purple-300 text-purple-950 font-semibold text-xs transition cursor-pointer shrink-0"
+              >
+                Set URL
+              </button>
+            </div>
+
+            <p id="modalPhotoStatus" class="text-[11px] font-medium text-purple-800 hidden"></p>
+          </div>
+
+          <!-- List of All 7 Romantic Cards with Quick "Assign Photo" & "Clear" -->
+          <div id="sevenCardsManagerList" class="mt-2.5 space-y-2 max-h-56 overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="pt-3 border-t border-purple-100 flex flex-wrap items-center gap-2">
+          <button
+            type="submit"
+            class="flex-1 min-w-[150px] py-2.5 px-4 rounded-2xl bg-gradient-to-r from-purple-700 to-fuchsia-600 hover:from-purple-800 hover:to-fuchsia-700 text-white font-semibold text-xs sm:text-sm shadow-md active:scale-95 transition cursor-pointer"
+          >
+            Save &amp; View Letter 💜
+          </button>
+
+          <button
+            id="previewFinalSlideBtn"
+            type="button"
+            class="py-2.5 px-3.5 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-950 font-semibold text-xs active:scale-95 transition cursor-pointer"
+          >
+            Final Slide ✨
+          </button>
+
+          <button
+            id="downloadSendHtmlBtn"
+            type="button"
+            class="py-2.5 px-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm active:scale-95 transition cursor-pointer"
+          >
+            Download Page to Send 💌
+          </button>
+        </div>
+        <p id="modalExportStatus" class="text-[11px] font-medium text-emerald-700 hidden"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Enlarging Any Polaroid on Screen 7 -->
+  <div
+    id="lightboxModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="relative max-w-xs sm:max-w-sm w-full bg-white p-3 pb-4 rounded-2xl shadow-2xl pop-fade text-center">
+      <button
+        id="closeLightboxBtn"
+        type="button"
+        aria-label="Close photo view"
+        class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-purple-700 text-white font-bold text-xs shadow-md flex items-center justify-center cursor-pointer"
+      >
+        ✕
+      </button>
+      <img
+        id="lightboxImage"
+        src=""
+        alt="Memory photo"
+        class="w-full max-h-[55vh] object-cover rounded-xl bg-purple-50"
+      />
+      <p id="lightboxCaptionText" class="mt-3 font-handwriting text-xl leading-snug font-bold text-[#2b1246]"></p>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Exact 7 Romantic Captions in Romantic Story Order
+     */
+    const ROMANTIC_CAPTIONS = [
+      'Not even the prettiest flowers could ever compete with your smile.',
+      'Looking at the view, while you are my favorite view in the entire world.',
+      'You and your cute little panda—always bringing the sweetest joy into my life.',
+      'My favorite kind of chaos: silly faces, endless laughs, and you right beside me.',
+      'With you by my side, every cloudy day feels like we’re on top of the world.',
+      'Grateful to God every single day for bringing you into my life.',
+      'From fixing your hair to holding your hand—I promise to always take care of you.',
+    ];
+
+    /**
+     * Application State (Initialized cleanly with Screen 1 ready to render immediately)
+     */
+    const state = {
+      recipient: 'My Love',
+      sender: 'Adarsh',
+      letterText:
+        'I am truly sorry for hurting you. You mean everything to me, and I promise to listen, care, and always stand beside you with love.',
+      step: 0, // 0..6 (7 total interactive screens)
+      envelopeOpen: false,
+      dodgeAttempts: 0,
+      chimeOn: true,
+      cards: ROMANTIC_CAPTIONS.map((caption) => ({
+        src: '',
+        caption,
+      })),
+    };
+
+    let draftCards = [];
+    let activeCardIndex = 0;
+    let activeTypeTimers = [];
+
+    function clearTypingTimers() {
+      activeTypeTimers.forEach((id) => clearTimeout(id));
+      activeTypeTimers = [];
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = String(text ?? '');
+      return div.innerHTML;
+    }
+
+    function playGentleTone(freq = 523.25, duration = 0.22) {
+      if (!state.chimeOn) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        const ctx = new AudioContextClass();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.04, ctx.currentTime + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration + 0.02);
+        setTimeout(() => ctx.close().catch(() => {}), (duration + 0.1) * 1000);
+      } catch (e) {
+        // Ignore browser audio autoplay restrictions
+      }
+    }
+
+    function typeWriterInto(el, text, speed = 30, onDone = null) {
+      if (!el) return;
+      el.textContent = '';
+      el.classList.remove('typewriter-done');
+      el.classList.add('typewriter-caret');
+      let idx = 0;
+
+      function nextChar() {
+        if (idx < text.length) {
+          el.textContent += text.charAt(idx);
+          idx++;
+          const tid = setTimeout(nextChar, speed);
+          activeTypeTimers.push(tid);
+        } else {
+          el.classList.add('typewriter-done');
+          if (typeof onDone === 'function') onDone();
+        }
+      }
+      nextChar();
+    }
+
+    /**
+     * Render Top Progress Dots (7 steps)
+     */
+    function renderProgressDots() {
+      const container = document.getElementById('progressDots');
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const pill = document.createElement('div');
+        const active = i === state.step;
+        const completed = i < state.step;
+        pill.className = `h-1.5 rounded-full transition-all duration-300 ${
+          active
+            ? 'flex-[2] bg-purple-700'
+            : completed
+            ? 'flex-1 bg-purple-400'
+            : 'flex-1 bg-purple-200'
+        }`;
+        container.appendChild(pill);
+      }
+    }
+
+    /**
+     * Render the Active Screen Inside the Phone Frame
+  
